@@ -13,6 +13,6 @@ typedef enum {
 
 const char *behorighet_till_text(Behorighet status);
 void oppna_dorr_pa_distans(void);
-PassageResultat kontrollera_passage(const Passerkort *kort, size_t antal, const char *kortnummer);
+PassageResultat kontrollera_passage(const passerkort *kort, size_t antal, const char *kortnummer);
 
 #endif
