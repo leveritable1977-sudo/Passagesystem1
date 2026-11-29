@@ -4,7 +4,7 @@
 #include <time.h>
 #include "door.h"
 
-static void paxa_tre_sekunder(void) {
+static void pausa_tre_sekunder(void) {
     struct timespec vanta;
     vanta.tv_sec = 3;
     vanta.tv_nsec = 0;
@@ -21,11 +21,11 @@ const char *behorighet_till_text(Behorighet status) {
 void oppna_dorr_pa_distans(void) {
     printf("Dorren oppnad pa distans. Statuslampa: GRON (3 sekunder)...\n");
     fflush(stdout);
-    paxa_tre_sekunder();
+    pausa_tre_sekunder();
     printf("Statuslampa: SLACKT (dorren aterstalld).\n");
 }
 
-PassageResultat kontrollera_passage(const Passerkort *kort, size_t antal, const char *kortnummer) {
+PassageResultat kontrollera_passage(const passerkort *kort, size_t antal, const char *kortnummer) {
     if (kortnummer == NULL || kortnummer[0] == '\0') {
         return PASSAGE_NEKAD_OGILTIG_INMATA;
     }

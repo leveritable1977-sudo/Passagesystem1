@@ -22,7 +22,7 @@ int giltigt_kortnummer(const char *kortnummer) {
     return 1;
 }
 
-void initiera_kort(Passerkort *kort, const char *kortnummer, Behorighet status, const char *datum) {
+void initiera_kort(passerkort *kort, const char *kortnummer, Behorighet status, const char *datum) {
     if (kort == NULL) {
         return;
     }

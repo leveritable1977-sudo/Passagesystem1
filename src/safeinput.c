@@ -1,3 +1,5 @@
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,8 +46,13 @@ int las_heltal(int *varde) {
         return 0;
     }
 
+    errno = 0;
     tal = strtol(rad, &slut, 10);
-    if (slut == rad || *slut != '\0') {
+    if (errno == ERANGE || slut == rad || *slut != '\0') {
+        return 0;
+    }
+
+    if (tal < INT_MIN || tal > INT_MAX) {
         return 0;
     }
 

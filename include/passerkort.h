@@ -16,10 +16,10 @@ typedef struct {
     char kortnummer[KORTNUMMER_MAX];
     Behorighet behorighet;
     char datum[DATUM_MAX];
-} Passerkort;
+} passerkort;
 
 typedef struct {
-    Passerkort *kort;
+    passerkort *kort;
     size_t antal;
     size_t kapacitet;
     const char *filnamn;
@@ -27,6 +27,6 @@ typedef struct {
 
 const char *behorighet_till_text(Behorighet status);
 int giltigt_kortnummer(const char *kortnummer);
-void initiera_kort(Passerkort *kort, const char *kortnummer, Behorighet status, const char *datum);
+void initiera_kort(passerkort *kort, const char *kortnummer, Behorighet status, const char *datum);
 
 #endif

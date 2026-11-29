@@ -62,7 +62,7 @@ static int sakerstall_kapacitet(Kortlista *lista, size_t behov) {
         ny_kapacitet *= 2;
     }
 
-    Passerkort *temp = realloc(lista->kort, ny_kapacitet * sizeof(Passerkort));
+    passerkort *temp = realloc(lista->kort, ny_kapacitet * sizeof(passerkort));
     if (temp == NULL) {
         fprintf(stderr, "Fel: Kunde inte allokera minne for kortlistan.\n");
         return 0;
@@ -94,7 +94,7 @@ int init_kortlista(Kortlista *lista, const char *filnamn) {
         return 0;
     }
 
-    lista->kort = calloc(START_KAPACITET, sizeof(Passerkort));
+    lista->kort = calloc(START_KAPACITET, sizeof(passerkort));
     if (lista->kort == NULL) {
         fprintf(stderr, "Fel: Misslyckades med initial minnesallokering.\n");
         lista->antal = 0;
@@ -146,7 +146,7 @@ void visa_kort(const Kortlista *lista) {
 
     printf("\n--- Registrerade kort (%zu st) ---\n", lista->antal);
     for (size_t i = 0; i < lista->antal; i++) {
-        const Passerkort *k = &lista->kort[i];
+        const passerkort *k = &lista->kort[i];
         printf("[%zu] Kortnummer: %-15s | Behorighet: %-8s | Datum: %s\n",
                i + 1,
                k->kortnummer,
@@ -289,7 +289,7 @@ int spara_kort(const Kortlista *lista) {
     }
 
     for (size_t i = 0; i < lista->antal; i++) {
-        const Passerkort *k = &lista->kort[i];
+        const passerkort *k = &lista->kort[i];
         int status_int = (k->behorighet == BEHORIGHET_AKTIV) ? 1 : 0;
         if (fprintf(fp, "%s;%d;%s\n", k->kortnummer, status_int, k->datum) < 0) {
             perror("Fel vid skrivning till kortfil");
