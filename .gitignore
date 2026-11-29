@@ -1,5 +1,5 @@
 Kodavsnitt
-# Byggmappar och binärer
+# Byggmappar, objektfiler (*.o), beroendefiler (*.d) och binärer
 build/
 bin/
 *.o
