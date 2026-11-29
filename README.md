@@ -1,4 +1,3 @@
-Markdown
 # Passagesystem1
 
 Ett modulärt C-baserat passersystem för hantering av passerkort, behörighetskontroll och dörrstyrning. Kortregistret sparas persistent till fil och läses in vid start. Projektet är byggt utan globala variabler med fokus på säker inmatning, defensiv minneshantering, tydlig ansvarsfördelning och testbarhet.
@@ -33,6 +32,8 @@ kortregister.txt – Textfil för persistent lagring av registrerade passerkort 
 build/ – Genererade byggfiler (.o-objektfiler, .d-beroendefiler för header-beroenden och den körbara binären passagesystem); skapas automatiskt vid bygge och ignoreras av Git.
 
 🛠️ Bygg- och körinstruktioner
+Projektet är byggt och testat i Linux / WSL (Bash).
+
 Bygg om projektet från grunden med Makefile (med strikta kompilatorflaggor som -Wall -Wextra -Wpedantic), vilket genererar .o-objektfiler, .d-beroendefiler och den körbara filen i build/:
 
 Bash
@@ -90,3 +91,4 @@ Behörighet och dörrkontroll: Testat växling av behörighet, passageförsök m
 Filpersistens och korrupt fil: Testat sparning och återläsning via kortregister.txt samt testat korrupta rader, tomma rader och dubbletter via en tillfällig testkopia (som togs bort efter testning) för att säkerställa att ogiltiga rader hanteras utan krasch.
 
 
+*Verifiering:* Öppna förhandsgranskningen i VS Code (`Ctrl+Shift+V`) eller på GitHub efter att du klistrat in texten och kontrollera att alla tre `bash`-kodblocken har egna start- och slutmarkeringar (` ```bash ` och ` ``` `) och att inga lösa ord hamnar utanför kodrutorna.
