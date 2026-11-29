@@ -1,61 +1,90 @@
-Markdown
 # Passagesystem1
 
-Ett C-baserat passersystem utvecklat som ett strukturerat projekt med fokus på säker inmatning, dynamisk minneshantering, filpersistens, modulär arkitektur och god källkodsstruktur utan globala variabler.
+Ett modulärt C-baserat passersystem för hantering av passerkort, behörighetskontroll och dörrstyrning. Kortregistret sparas persistent till fil och läses in vid start. Projektet är byggt utan globala variabler med fokus på säker inmatning, defensiv minneshantering, tydlig ansvarsfördelning och testbarhet.
 
 ---
 
-## 📂 Projektstruktur
+## 📂 Projektstruktur och ansvarsuppdelning
 
-Projektet är uppdelat i en tydlig katalogstruktur för att skilja på källkod, header-filer, dokumentation och kompilerade filer:
+Projektet är uppdelat i separata header- och källkodsmoduler för tydlig ansvarsfördelning (*Separation of Concerns*), god läsbarhet och enkel testning:
 
 ```text
 Passagesystem1/
-├── include/       # Header-filer (Passerkort.h, Kortlista.h, door.h, safeinput.h)
-├── src/           # Källkodsfiler (main.c, passerkort.c, Kortlista.c, door.c, safeinput.c)
+├── include/       # Header-filer (passerkort.h, kortlista.h, door.h, safeinput.h)
+├── src/           # Källkodsfiler (main.c, passerkort.c, kortlista.c, door.c, safeinput.c)
 ├── docs/          # Kravspecifikation, designdokument, testfall och spårbarhetsmatris
 ├── build/         # Kompilerade objektfiler (*.o) och körbar binär (ignoreras av Git)
 ├── .gitignore     # Konfigurationsfil för Git (exkluderar build/ och lokal testdata)
-├── README.md      # Projektbeskrivning, bygg- och körinstruktioner
-└── Makefile       # Automatiserad byggfil för kompilering och länkning med gcc
+├── README.md      # Projektbeskrivning, bygg- och körinstruktioner samt testning
+└── Makefile       # Automatiserad byggfil för kompilering och länkning
+```
 
+* **`src/main.c`** – Huvudprogram som styr menyflödet (`switch`-meny) och samordnar anropen till modulerna utan globala variabler.
+* **`include/passerkort.h` / `src/passerkort.c`** – Definierar datatypen/strukturen för passerkort, konstanter (`KORTNUMMER_MAX`), behörighetsstatus och validering av kortnummer.
+* **`include/kortlista.h` / `src/kortlista.c`** – Hanterar den dynamiska listan av passerkort i heap-minnet (`malloc`, `realloc`, `free`), dubblett- och kapacitetskontroll samt filpersistens mot `kortregister.txt`.
+* **`include/door.h` / `src/door.c`** – Styr dörrkontroll, behörighetskontroll vid passageförsök, fjärröppning och tidsfördröjning via `pausa_tre_sekunder` (tidigare `paxa`) med *default deny* (dörren hålls låst tills giltigt och aktivt kort verifierats).
+* **`include/safeinput.h` / `src/safeinput.c`** – Säker rad- och heltalsinmatning (`las_rad`, `las_heltal`, `rensa_rad`) med `fgets()` och `strtol()` utan `scanf()`.
+* **`kortregister.txt`** – Textfil för persistent lagring av registrerade passerkort mellan körningar.
 
-🧩 Moduler och ansvar
-Passerkort (Passerkort.h / passerkort.c) – Datatyper, konstanter (KORTNUMMER_MAX) och funktioner för passerkort, behörighetsstatus och validering av kortnummer (1–5 alfanumeriska tecken).
+---
 
-Kortlista (Kortlista.h / Kortlista.c) – Dynamisk minneshantering av kortlistan (malloc, realloc, free) samt inläsning och sparning mot fil (kortregister.txt), inklusive robust hantering av ogiltiga eller korrupta rader.
+## 🛠️ Bygg- och körinstruktioner
 
-door (door.h / door.c) – Dörrkontroll, behörighetskontroll vid passage och fjärröppning av dörr.
+Bygg om projektet från grunden med `Makefile` (med strikta kompilatorflaggor som `-Wall -Wextra -Wpedantic`):
 
-safeinput (safeinput.h / safeinput.c) – Säker rad- och heltalsinmatning (las_rad, las_heltal, rensa_rad) med fgets och strtol utan scanf.
-
-main.c – Huvudmeny, styrning av programflödet och presentation i terminalen.
-
-🔒 Säker inmatning och buffertdesign
-Separerad buffert- och längdgräns: KORTNUMMER_MAX är satt till 7 i include/Passerkort.h så att ett kortnummer på upp till 5 tecken (till exempel "01234") får plats tillsammans med radbrytning (\n) och nollterminering (\0) vid inläsning med fgets(). Tidigare buffertstorlek (6 byte) lämnade kvar \n i stdin vid 5-teckensinmatning.
-
-Domänvalidering: giltigt_kortnummer() kontrollerar att längden är 1–5 tecken och att tecknen är giltiga innan inmatningen godkänns.
-
-Skydd mot buffertspill och resttecken: las_rad() verifierar att radbrytning (\n) lästes in i bufferten. Om inmatningen är för lång töms överflödiga tecken från stdin med rensa_rad() och avvisas utan att påverka efterföljande menyval.
-
-Inga globala variabler: Allt tillstånd hanteras lokalt och skickas via pekare (Kortlista * och const Kortlista *), med kompilering under strikta flaggor (-Wall -Wextra -Wpedantic).
-
-🛠️ Bygg- och körinstruktioner
-Bygg om programmet från grunden och rensa byggfiler med make:
-
-Bash
+```bash
 make clean && make
-make clean
+```
+
 Kör den färdigbyggda binären från projektroten:
 
-Bash
+```bash
 ./build/passagesystem
+```
 
-## 🧪 Testning
+Rensa byggfiler vid behov:
 
-Bygg programmet med `make` och starta binären från projektroten för att verifiera huvudflöde, gränsfall och filpersistens (`kortregister.txt`):
+```bash
+make clean
+```
 
-1. **Lägga till och lista kort:** Testa giltiga kortnummer med 1–5 tecken (inklusive ledande nollor som `01234` och bokstäver som `ABC12`) och verifiera att listan uppdateras.
-2. **Gränsfall och ogiltig inmatning:** Testa tomma strängar, för långa kortnummer (`ABC123`), ogiltiga tecken (`AB-1`), dubbletter, okända kort (`99999`), inaktiva kort samt felaktiga menyval utan att programmet kraschar eller lämnar resttecken i `stdin`.
-3. **Ändra behörighet och dörrkontroll:** Växla behörighet mellan aktiv och ingen, kontrollera dörrstatus vid passageförsök och testa fjärröppning.
-4. **Filpersistens och felaktiga filrader:** Avsluta programmet så kortregistret sparas i `kortregister.txt`, starta om och kontrollera att registret återställs. Testa även att `kortregister.txt` hanterar korrupta eller ogiltiga rader utan krasch.
+---
+
+## 🔒 Säkerhet, minneshantering och filpersistens
+
+### 1. Säker inmatning (`safeinput.c`)
+Istället för `scanf()`, som riskerar buffertspill eller oändliga loopar vid felaktig typ, läses all inmatning via kontrollerade funktioner:
+* **`fgets()` med buffertgräns:** Strängar läses in med begränsad storlek. `KORTNUMMER_MAX` är satt till `7` i `include/passerkort.h` så att upp till 5 tecken får plats tillsammans med radbrytning (`\n`) och nollterminering (`\0`).
+* **Buffertrensning och resttecken:** Om radbrytning saknas i bufferten rensas överflödiga tecken från `stdin` (via `rensa_rad()` / bufferttömning) så att skräptecken inte läcker in i nästa menyval.
+* **Heltalsvalidering med `strtol()`:** Menyval och numeriska fält tolkas med `strtol()` så att ogiltiga tecken och felaktiga värden fångas kontrollerat.
+
+### 2. Dynamisk minneshantering och defensiv logik (`kortlista.c` & `door.c`)
+* **Säker `realloc()` och `free()`:** Vid minnesallokering kontrolleras returvärdet mot `NULL`. Vid `realloc()` används en temporär pekare innan listpekaren uppdateras så att befintlig data inte går förlorad om utökningen misslyckas. Allokerat minne frigörs med `free()` och pekare nollställs.
+* **Pekare och *default deny*:** Inkommande pekare valideras mot `NULL`, och dörren i `door.c` förblir låst om inte ett giltigt, aktivt kort godkänts.
+
+### 3. Persistent lagring och filfelshantering (`kortregister.txt`)
+* **Filöppning och stängning:** Filen läses in vid start och sparas vid ändring/avslut med `NULL`-kontroll vid `fopen()` och stängning med `fclose()`. Saknas filen vid första körning startar programmet kontrollerat med tom lista.
+* **Radvis validering:** Varje rad i filen kontrolleras (antal fält, format, datum/värden och dubbletter) så att tomma eller korrupta rader hoppas över utan krasch.
+
+---
+
+## 🔧 Förbättringar efter testning
+
+Under testning och kodgranskning genomfördes flera konkreta förbättringar som höjde kvalitet, läsbarhet och underhållbarhet:
+
+1. **Tydligare moduluppdelning (`door.c` och `safeinput.c`):** Att flytta inmatnings- och dörrlogik till egna moduler minskade ansvaret i `main.c`, gjorde koden lättare att läsa och isolerade felkällor.
+2. **Buffertstorlek för kortnummer (`20` -> `5` -> `6` -> `7`):** En initial buffert på 20 tecken var för stor för gränsfallstester, medan 5–6 tecken krockade med `\n` och `\0` vid `fgets()`. Storleken `7` löser detta exakt och gör testning av 5-teckenskoder pålitlig.
+3. **Synkroniserade fil- och funktionsnamn (`paxa` -> `pausa_tre_sekunder` och gemena modulnamn):** Filnamn (`kortlista.h`, `kortlista.c`, `passerkort.h`) och funktionsnamn synkroniserades genomgående, inklusive namnbytet från `paxa` till `pausa_tre_sekunder` för tydligare avsikt i koden.
+4. **Datumfält och kapacitetsgränser:** Anpassning av datumfältets storlek (t.ex. `[11]` för `YYYY-MM-DD` + `\0`) samt stegvis testning av kapacitetsgränser och dubblettkontroll gav säkrare validering.
+5. **Skärpt rad- och indatavalidering:** Bättre hantering av tomma/korrupta filrader och oväntad terminalinmatning förhindrar krascher och resttecken i `stdin`.
+
+---
+
+## 🧪 Självständig testning och felsökning
+
+Systemet har testats i terminalen genom att bygga med `make clean && make` och köra `./build/passagesystem` mot både normalfall, gränsfall och felaktig data:
+
+1. **Lägga till och lista kort:** Verifierat registrering och listning av giltiga kortnummer (1–5 tecken), inklusive ledande nollor (t.ex. `01234`) och alfanumeriska koder.
+2. **Gränsvärden och ogiltig inmatning:** Testat tomma strängar, för långa koder, ogiltiga tecken, dubbletter, okända/inaktiva kort samt felaktiga menyval för att bekräfta att `stdin` rensas och programmet inte kraschar.
+3. **Behörighet och dörrkontroll:** Testat växling av behörighet, passageförsök med/utan behörighet och fjärröppning inklusive fördröjningen i `pausa_tre_sekunder`.
+4. **Filpersistens och korrupt fil:** Testat sparning och återläsning via `kortregister.txt` samt testat korrupta rader, tomma rader och dubbletter via en tillfällig testkopia (som togs bort efter testning) för att säkerställa att ogiltiga rader hanteras utan krasch.
