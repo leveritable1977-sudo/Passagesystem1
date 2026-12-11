@@ -4,6 +4,18 @@
 #include <stddef.h>
 #include "passerkort.h"
 
+#ifndef KORTNUMMER_MAX
+#define KORTNUMMER_MAX 6
+#endif
+
+#ifndef DATUM_MAX
+#define DATUM_MAX 11
+#endif
+
+#ifndef START_KAPACITET
+#define START_KAPACITET 4
+#endif
+
 typedef enum {
     LAGG_TILL_OK = 1,
     LAGG_TILL_FINNS_REDAN = 0,
