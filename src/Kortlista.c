@@ -5,7 +5,6 @@
 #include <string.h>
 #include <time.h>
 #include "Kortlista.h"
-#include "door.h"
 
 static void tom_resten_av_filrad(FILE *fp) {
     int c;
