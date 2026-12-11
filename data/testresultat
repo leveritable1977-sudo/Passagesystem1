@@ -59,3 +59,12 @@
 - tests/tc06_del3_avklippt_post.txt   -> Avklippt/ofullständig post i registerfil.
 - tests/tc06_del4_dubblett_status.txt -> Dubbletter och ogiltiga statusvärden.
 - tests/tc07_meny_ogiltig_indata.txt  -> Menyindata med ogiltiga värden och avslut.
+
+## Hantering av filslut (`EOF`) och testfiler (`tc06` / `tc07`)
+
+Vid testkörning med omdirigering från fil (`< tests/tc07_meny_ogiltig_indata.txt`) saknas menyval `6` (Avsluta) i slutet av filen, vilket gör att standard inmatning når `EOF` (*End of File*). Tidigare kunde `las_rad` / `fgets` och anropande funktioner hantera `EOF` som vanlig ogiltig rad i stället för att omedelbart avbryta, vilket ledde till att programmet loopade vidare eller "hackade" tills det avbröts.
+
+- **Lösning:** `las_rad` och `las_heltal` skiljer nu på `EOF` (`-1`), ogiltig/för lång inmatning (`0`) och giltig inmatning (`1`), och huvudloopen samt underfunktionerna i `src/main.c` avslutar rent när `EOF` inträffar.
+- **Testfiler:**
+  - `tests/tc07_meny_ogiltig_indata.txt`: Testar ogiltiga menyval och för lång kortnummerinmatning via `<` och avslutar rent vid `EOF`.
+  - `tests/tc06_del1`–`tc06_del4`: Kortregisterfiler (formatkonflikt, tom fil, avklippt post, dubblett/status) avsedda för inläsning av kortfilen, inte som menyknapptryckningar via `<`.
