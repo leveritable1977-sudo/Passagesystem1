@@ -8,7 +8,7 @@ bin/
 *.out
 
 # Lokal registerdata och testkopior
-kortregister.txt
+data/kortregister.txt
 kortregister_test*.txt
 *.bak
 

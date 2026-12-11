@@ -50,6 +50,20 @@ Kör den färdigbyggda binären från projektroten:
 
 Bash
 ./build/passagesystem
+## Köra tester
+
+Bygg programmet från projektroten:
+
+```bash
+make
+Kör filfelstesterna (tc06_*) genom att tillfälligt lägga in testfilen i data/kortregister.txt, lista korten (2), avsluta (6) och återställa originalfilen:
+
+Bash
+cp data/kortregister.txt /tmp/kort_bak.txt && for f in tests/tc06_*.txt; do echo "==echo "=== $f ==="; cp "$f" data/kortregister.txt && printf "2\n6\n" | ./build/passagesystem; done && cp /tmp/kort_bak.txt data/kortregister.txt && rm -f /tmp/kort_bak.txt
+Kör meny- och inmatningstestet (tc07) via stdin:
+
+Bash
+./build/passagesystem < tests/tc07_meny_ogiltig_indata.txt
 
 ## 🧪 Testning
 
