@@ -4,7 +4,7 @@
 #include <time.h>
 #include "door.h"
 
-static void paxa_tre_sekunder(void) {
+static void pausa_tre_sekunder(void) {
     struct timespec vanta;
     vanta.tv_sec = 3;
     vanta.tv_nsec = 0;
@@ -21,7 +21,7 @@ const char *behorighet_till_text(Behorighet status) {
 void oppna_dorr_pa_distans(void) {
     printf("Dorren oppnad pa distans. Statuslampa: GRON (3 sekunder)...\n");
     fflush(stdout);
-    paxa_tre_sekunder();
+    pausa_tre_sekunder();
     printf("Statuslampa: SLACKT (dorren aterstalld).\n");
 }
 
