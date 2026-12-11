@@ -59,3 +59,12 @@ Bygg programmet med `make` och starta binären från projektroten för att verif
 2. **Gränsfall och ogiltig inmatning:** Testa tomma strängar, för långa kortnummer (`ABC123`), ogiltiga tecken (`AB-1`), dubbletter, okända kort (`99999`), inaktiva kort samt felaktiga menyval utan att programmet kraschar eller lämnar resttecken i `stdin`.
 3. **Ändra behörighet och dörrkontroll:** Växla behörighet mellan aktiv och ingen, kontrollera dörrstatus vid passageförsök och testa fjärröppning.
 4. **Filpersistens och felaktiga filrader:** Avsluta programmet så kortregistret sparas i `kortregister.txt`, starta om och kontrollera att registret återställs. Testa även att `kortregister.txt` hanterar korrupta eller ogiltiga rader utan krasch.
+
+### Hantering av filslut (`EOF`) och testfiler (`tc06` / `tc07`)
+
+Vid testkörning med omdirigering från fil (`< tests/tc07_meny_ogiltig_indata.txt`) saknas menyval `6` (Avsluta) i slutet av filen, vilket gör att standard inmatning når `EOF` (*End of File*). Tidigare kunde `las_rad` / `fgets` och anropande funktioner hantera `EOF` som vanlig ogiltig rad i stället för att omedelbart avbryta, vilket ledde till att programmet loopade vidare eller "hackade" tills det avbröts.
+
+- **Lösning:** `las_rad` och `las_heltal` skiljer nu på `EOF` (`-1`), ogiltig/för lång inmatning (`0`) och giltig inmatning (`1`), och huvudloopen samt underfunktionerna i `src/main.c` avslutar rent när `EOF` inträffar.
+- **Testfiler:**
+  - `tests/tc07_meny_ogiltig_indata.txt`: Testar ogiltiga menyval och för lång kortnummerinmatning via `<` och avslutar rent vid `EOF`.
+  - `tests/tc06_del1`–`tc06_del4`: Kortregisterfiler (formatkonflikt, tom fil, avklippt post, dubblett/status) avsedda för inläsning av kortfilen, inte som menyknapptryckningar via `<`.

@@ -1,7 +1,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-#include "passerkort.h"
+#include "Passerkort.h"
 
 int giltigt_kortnummer(const char *kortnummer) {
     if (kortnummer == NULL || kortnummer[0] == '\0') {

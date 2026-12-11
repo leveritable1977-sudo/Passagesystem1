@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
-#include "kortlista.h"
+#include "Passerkort.h"
+#include "Kortlista.h"
 #include "door.h"
 #include "safeinput.h"
 
-#define KORTFIL "kortregister.txt"
+#define KORTFIL "data/kortregister.txt"
 
 static void skriv_meny(void) {
     printf("\n=== Passagesystem - Huvudmeny (max 5 tecken) ===\n");
@@ -17,37 +18,46 @@ static void skriv_meny(void) {
     printf("6. Avsluta programmet\n");
 }
 
-static void hantera_lagg_till_kort(Kortlista *lista) {
+static int hantera_lagg_till_kort(Kortlista *lista) {
     char kortnummer[KORTNUMMER_MAX];
     int behorighet_val = 0;
+    int status;
 
     printf("Ange kortnummer (1-5 tecken, A-Z/a-z/0-9): ");
-    if (!las_rad(kortnummer, sizeof(kortnummer))) {
+    status = las_rad(kortnummer, sizeof(kortnummer));
+    if (status == -1) {
+        return -1;
+    }
+    if (status == 0) {
         printf("Ogiltig eller for lang inmatning (max 5 tecken).\n");
-        return;
+        return 0;
     }
 
     if (!giltigt_kortnummer(kortnummer)) {
         printf("Ogiltigt kortnummer. Maste vara 1-5 tecken (A-Z, a-z, 0-9).\n");
-        return;
+        return 0;
     }
 
     printf("Behorighet (0 = Ingen, 1 = Aktiv): ");
-    if (!las_heltal(&behorighet_val) ||
+    status = las_heltal(&behorighet_val);
+    if (status == -1) {
+        return -1;
+    }
+    if (status == 0 ||
         (behorighet_val != BEHORIGHET_INGEN && behorighet_val != BEHORIGHET_AKTIV)) {
         printf("Ogiltig behorighet. Kortet lades inte till.\n");
-        return;
+        return 0;
     }
 
-    Behorighet status = (behorighet_val == BEHORIGHET_AKTIV)
-                            ? BEHORIGHET_AKTIV
-                            : BEHORIGHET_INGEN;
+    Behorighet beh = (behorighet_val == BEHORIGHET_AKTIV)
+                         ? BEHORIGHET_AKTIV
+                         : BEHORIGHET_INGEN;
 
-    LaggTillResultat resultat = lagg_till_kort(lista, kortnummer, status);
+    LaggTillResultat resultat = lagg_till_kort(lista, kortnummer, beh);
 
     switch (resultat) {
         case LAGG_TILL_OK:
-            printf("Kort '%s' tillagt (%s).\n", kortnummer, behorighet_till_text(status));
+            printf("Kort '%s' tillagt (%s).\n", kortnummer, behorighet_till_text(beh));
             if (!spara_kort(lista)) {
                 fprintf(stderr, "Varning: Kortregistret kunde inte sparas till %s.\n", KORTFIL);
             }
@@ -66,20 +76,27 @@ static void hantera_lagg_till_kort(Kortlista *lista) {
             printf("Kunde inte lagga till kort '%s' (ogiltig data).\n", kortnummer);
             break;
     }
+
+    return 1;
 }
 
-static void hantera_andra_behorighet(Kortlista *lista) {
+static int hantera_andra_behorighet(Kortlista *lista) {
     char kortnummer[KORTNUMMER_MAX];
+    int status;
 
     printf("Ange kortnummer for att andra behorighet: ");
-    if (!las_rad(kortnummer, sizeof(kortnummer))) {
+    status = las_rad(kortnummer, sizeof(kortnummer));
+    if (status == -1) {
+        return -1;
+    }
+    if (status == 0) {
         printf("Ogiltig eller for lang inmatning (max 5 tecken).\n");
-        return;
+        return 0;
     }
 
     if (!giltigt_kortnummer(kortnummer)) {
         printf("Ogiltigt kortnummer. Maste vara 1-5 tecken (A-Z, a-z, 0-9).\n");
-        return;
+        return 0;
     }
 
     if (andra_behorighet(lista, kortnummer)) {
@@ -90,15 +107,22 @@ static void hantera_andra_behorighet(Kortlista *lista) {
     } else {
         printf("Kunde inte andra behorighet (kortet hittades inte).\n");
     }
+
+    return 1;
 }
 
-static void hantera_kortskanning(const Kortlista *lista) {
+static int hantera_kortskanning(const Kortlista *lista) {
     char testkort[KORTNUMMER_MAX];
+    int status;
 
     printf("Ange kortnummer att testa vid dorren: ");
-    if (!las_rad(testkort, sizeof(testkort))) {
+    status = las_rad(testkort, sizeof(testkort));
+    if (status == -1) {
+        return -1;
+    }
+    if (status == 0) {
         printf("Statuslampa: ROD - ogiltig eller for lang inmatning (max 5 tecken).\n");
-        return;
+        return 0;
     }
 
     PassageResultat resultat = kontrollera_passage(lista->kort, lista->antal, testkort);
@@ -114,11 +138,13 @@ static void hantera_kortskanning(const Kortlista *lista) {
             printf("Statuslampa: ROD - passage nekad: kortnummer %s ar okant (inte registrerat).\n",
                    testkort);
             break;
-        case PASSAGE_NEKAD_OGILTIG_INMATA:
+        case PASSAGE_NEKAD_OGILTIG_INMATNING:
         default:
             printf("Statuslampa: ROD - passage nekad: inget kortnummer angivet.\n");
             break;
     }
+
+    return 1;
 }
 
 int main(void) {
@@ -136,8 +162,15 @@ int main(void) {
     }
 
     while (kor) {
+        int input_status;
         skriv_meny();
-        if (!las_heltal(&val)) {
+        input_status = las_heltal(&val);
+        if (input_status == -1) {
+            printf("\nSlut pa indata (EOF). Avslutar.\n");
+            kor = 0;
+            continue;
+        }
+        if (input_status == 0) {
             printf("Ogiltigt val. Ange en siffra mellan 1 och 6.\n");
             continue;
         }
@@ -152,15 +185,24 @@ int main(void) {
                 break;
 
             case 3:
-                hantera_lagg_till_kort(&lista);
+                if (hantera_lagg_till_kort(&lista) == -1) {
+                    printf("\nSlut pa indata (EOF). Avslutar.\n");
+                    kor = 0;
+                }
                 break;
 
             case 4:
-                hantera_andra_behorighet(&lista);
+                if (hantera_andra_behorighet(&lista) == -1) {
+                    printf("\nSlut pa indata (EOF). Avslutar.\n");
+                    kor = 0;
+                }
                 break;
 
             case 5:
-                hantera_kortskanning(&lista);
+                if (hantera_kortskanning(&lista) == -1) {
+                    printf("\nSlut pa indata (EOF). Avslutar.\n");
+                    kor = 0;
+                }
                 break;
 
             case 6:

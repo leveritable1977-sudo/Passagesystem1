@@ -1,0 +1,61 @@
+=== TESTKÖRNING: 2026-12-10 / 2026-12-11 ===
+[TC01A - KRAV-01] Öppna dörren på distans: GODKÄND
+- Indata: menyval 1 i huvudmenyn.
+- Resultat: Dörren öppnades simulerat via oppna_dorr_pa_distans() med statusutskrift och huvudmenyn visades igen utan fel.
+
+[TC01B - KRAV-02] Lista samtliga registrerade kort: GODKÄND
+- Indata: menyval 2 med data/kortregister.txt inläst vid start.
+- Resultat: Samtliga registrerade kort skrevs ut via visa_kort() med kortnummer och behörighetsstatus (Aktiv eller Ingen).
+  Exempel på poster:
+  12345 (Aktiv)
+  12346 (Aktiv)
+  01234 (Aktiv)
+  2001 (Aktiv)
+  2002 (Aktiv)
+  ABC12 (Ingen)
+
+[TC02 - KRAV-02, KRAV-05, KRAV-06] Lägga till nytt kort och spara till fil: GODKÄND
+- Indata: menyval 3, giltigt kortnummer (1–5 tecken), behörighet 1 (Aktiv).
+- Resultat: Kortet lades till via lagg_till_kort(), sparades till data/kortregister.txt via spara_kort(), visades i listan (menyval 2) och fanns kvar efter omstart.
+
+[TC03 - KRAV-03, KRAV-06] Ändra behörighet för befintligt kort: GODKÄND
+- Indata: menyval 4, befintligt kortnummer (1–5 tecken).
+- Resultat: Behörigheten uppdaterades via andra_behorighet() och ändringen sparades direkt till data/kortregister.txt.
+
+[TC04 - KRAV-04, KRAV-06] Simulera kortskanning med aktivt 5-teckenskort: GODKÄND
+- Indata: menyval 5, kortnummer 01234 (behörighet Aktiv / 1, KORTNUMMER_MAX = 7 byte).
+- Resultat: Hela 5-teckenskortet lästes in utan trunkering och skrev ut:
+  Statuslampa: GRON - passage beviljad for kort 01234.
+
+[TC05 - KRAV-04, KRAV-06] Simulera kortskanning med inaktivt eller oregistrerat kort: GODKÄND
+- Indata: menyval 5 med kort med behörighet Ingen (0) samt oregistrerat kortnummer (1–5 tecken).
+- Resultat: Passage nekades med Statuslampa: ROD och tydlig orsakstext (ingen aktiv behörighet respektive okänt kort) utan krasch.
+
+[TC06 Del 1 - KRAV-02, KRAV-05] Konfliktmarkörer och ogiltigt radformat (tests/tc06_del1_konflikt_format.txt): GODKÄND
+- Indata: Testregisterkopia med konfliktmarkörer, rad utan avgränsare och trasiga fält.
+- Resultat: ladda_kort() ignorerade ogiltiga rader utan krasch eller minnesfel och läste in de giltiga korten.
+
+[TC06 Del 2 - KRAV-02, KRAV-05] Tom registerfil (tests/tc06_del2_tom_fil.txt, 0 byte): GODKÄND
+- Indata: Tom registerkopia (0 byte).
+- Resultat: ladda_kort() hanterade tom fil kontrollerat med tom kortlista utan krasch.
+
+[TC06 Del 3 - KRAV-02, KRAV-05] Avklippt post (tests/tc06_del3_avklippt_post.txt): GODKÄND
+- Indata: Registerkopia med ofullständig/avklippt post.
+- Resultat: Giltiga poster lästes in och den ofullständiga posten hanterades utan krasch eller skräpdata.
+
+[TC06 Del 4 - KRAV-02, KRAV-05] Dubbletter och ogiltig status (tests/tc06_del4_dubblett_status.txt): GODKÄND
+- Indata: Registerkopia med dubblettkortnummer och ogiltiga statusvärden.
+- Resultat: Dubbletter och ogiltiga statusvärden hanterades säkert utan att korrumpera registret.
+
+[TC07 - KRAV-01, KRAV-05, KRAV-06] Ogiltig menyindata (tests/tc07_meny_ogiltig_indata.txt): GODKÄND
+- Indata: Sekvens av ogiltig menyindata (bokstäver, blandad sträng, tal utanför intervall, negativt tal, lång siffersträng) följt av giltigt val och avslut.
+- Resultat: las_heltal() och rensa_rad() hanterade all indata utan oändlig loop eller krasch och programmet avslutade rent.
+
+**Sammanfattning:** Samtliga testfall (TC01A–TC05, TC06 Del 1–4 och TC07) är körda och **Godkända**.
+
+--- Använda testfiler i tests/ ---
+- tests/tc06_del1_konflikt_format.txt -> Konfliktmarkörer, rad utan avgränsare och trasig behörighet/format.
+- tests/tc06_del2_tom_fil.txt         -> Tom fil (0 byte); verifierar säker start med tom kortlista.
+- tests/tc06_del3_avklippt_post.txt   -> Avklippt/ofullständig post i registerfil.
+- tests/tc06_del4_dubblett_status.txt -> Dubbletter och ogiltiga statusvärden.
+- tests/tc07_meny_ogiltig_indata.txt  -> Menyindata med ogiltiga värden och avslut.

@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-#define KORTNUMMER_MAX 7
+#define KORTNUMMER_MAX 6
 #define DATUM_MAX 11
 #define START_KAPACITET 4
 
@@ -17,13 +17,6 @@ typedef struct {
     Behorighet behorighet;
     char datum[DATUM_MAX];
 } Passerkort;
-
-typedef struct {
-    Passerkort *kort;
-    size_t antal;
-    size_t kapacitet;
-    const char *filnamn;
-} Kortlista;
 
 const char *behorighet_till_text(Behorighet status);
 int giltigt_kortnummer(const char *kortnummer);

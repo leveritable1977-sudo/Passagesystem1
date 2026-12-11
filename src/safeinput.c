@@ -17,7 +17,7 @@ int las_rad(char *buffert, size_t storlek) {
 
     if (fgets(buffert, (int)storlek, stdin) == NULL) {
         buffert[0] = '\0';
-        return 0;
+        return feof(stdin) ? -1 : 0;
     }
 
     size_t langd = strlen(buffert);
@@ -28,19 +28,24 @@ int las_rad(char *buffert, size_t storlek) {
 
     rensa_rad();
     buffert[0] = '\0';
-    return 0;
+    return feof(stdin) ? -1 : 0;
 }
 
 int las_heltal(int *varde) {
     char rad[64];
     char *slut = NULL;
     long tal;
+    int status;
 
     if (varde == NULL) {
         return 0;
     }
 
-    if (!las_rad(rad, sizeof(rad)) || rad[0] == '\0') {
+    status = las_rad(rad, sizeof(rad));
+    if (status == -1) {
+        return -1;
+    }
+    if (status == 0 || rad[0] == '\0') {
         return 0;
     }
 

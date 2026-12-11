@@ -2,19 +2,14 @@
 #define KORTLISTA_H
 
 #include <stddef.h>
-#include "passerkort.h"
+#include "Passerkort.h"
 
-#ifndef KORTNUMMER_MAX
-#define KORTNUMMER_MAX 6
-#endif
-
-#ifndef DATUM_MAX
-#define DATUM_MAX 11
-#endif
-
-#ifndef START_KAPACITET
-#define START_KAPACITET 4
-#endif
+typedef struct {
+    Passerkort *kort;
+    size_t antal;
+    size_t kapacitet;
+    const char *filnamn;
+} Kortlista;
 
 typedef enum {
     LAGG_TILL_OK = 1,

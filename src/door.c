@@ -27,7 +27,7 @@ void oppna_dorr_pa_distans(void) {
 
 PassageResultat kontrollera_passage(const Passerkort *kort, size_t antal, const char *kortnummer) {
     if (kortnummer == NULL || kortnummer[0] == '\0') {
-        return PASSAGE_NEKAD_OGILTIG_INMATA;
+        return PASSAGE_NEKAD_OGILTIG_INMATNING;
     }
 
     if (kort == NULL || antal == 0) {
